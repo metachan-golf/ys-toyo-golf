@@ -173,8 +173,21 @@ setInterval(()=>{if(!document.hidden)recordActivity();},120000);
 $('calendarAll')?.addEventListener('click',()=>run(async()=>{const rs=upcoming().filter(calEligible);if(!rs.length)throw Error('開催確定・参加回答済みの予定がありません。');icsCal(rs);}));
 run(session);
 
-// Monthly competition: fixed series, stable IDs, never overwrite existing entries.
-function monthlySeries(){const rows=[];for(let i=0;i<13;i++){const d=new Date(Date.UTC(2026,11+i,1));const y=d.getUTCFullYear(),m=d.getUTCMonth()+1;const day=15+(7-d.getUTCDay())%7;const ym=String(y)+'-'+String(m).padStart(2,'0');rows.push({id:'MONTHLY-'+ym,play_date:ym+'-'+String(day).padStart(2,'0'),course:'OUT',time1:'07:30',time2:null,capacity:4,status:'仮予約',deadline:null,notes:'トーヨー月例（開始時刻は仮設定・コース未定）。各自で競技申込。',booker_id:null});}return rows;}
-const monthlyButton=$('addMonthly');if(monthlyButton)monthlyButton.onclick=()=>run(async()=>{if(!me?.admin)throw Error('管理者専用です。');const all=monthlySeries();const existing=check(await db.from('rounds').select('id,play_date,notes'));const missing=all.filter(r=>r.play_date>=today()&&!existing.some(x=>x.id===r.id||(x.play_date===r.play_date&&/月例/.test(x.notes||''))));if(!missing.length){msg('追加対象の月例はありません。');return;}if(!confirm(missing.length+'件のトーヨー月例を追加します。開始は仮の07:30です。既存予約は変更しません。'))return;const result=check(await db.from('rounds').upsert(missing.map(r=>validate(r)),{onConflict:'id',ignoreDuplicates:true}).select('id'));await load();$('month').value='all';render();msg('トーヨー月例：'+result.length+'件を追加しました。');});
+// Monthly competition: stable IDs; update only future provisional monthly status.
+function monthlySeries(){const rows=[];for(let i=0;i<13;i++){const d=new Date(Date.UTC(2026,11+i,1));const y=d.getUTCFullYear(),m=d.getUTCMonth()+1;const day=15+(7-d.getUTCDay())%7;const ym=String(y)+'-'+String(m).padStart(2,'0');rows.push({id:'MONTHLY-'+ym,play_date:ym+'-'+String(day).padStart(2,'0'),course:'OUT',time1:'07:30',time2:null,capacity:4,status:'開催確定',deadline:null,notes:'トーヨー月例（開始時刻は仮設定・コース未定）。各自で競技申込。',booker_id:null});}return rows;}
+const monthlyButton=$('addMonthly');
+if(monthlyButton)monthlyButton.onclick=()=>run(async()=>{
+ if(!me?.admin)throw Error('管理者専用です。');
+ const all=monthlySeries(),day=today(),ids=new Set(all.map(r=>r.id));
+ const existing=check(await db.from('rounds').select('id,play_date,notes,status'));
+ const missing=all.filter(r=>r.play_date>=day&&!existing.some(x=>x.id===r.id||(x.play_date===r.play_date&&/月例/.test(x.notes||''))));
+ const pending=existing.filter(r=>ids.has(r.id)&&r.play_date>=day&&storedStatus(r.status)==='仮予約');
+ if(!missing.length&&!pending.length){msg('追加・変更対象の月例はありません。');return;}
+ if(!confirm('トーヨー月例：新規開催 '+missing.length+'件、仮予約から開催へ変更 '+pending.length+'件。開始時刻は仮設定（新規07:30）。既存の時刻・参加回答・中止は維持します。'))return;
+ let added=0,updated=0;
+ if(missing.length)added=check(await db.from('rounds').upsert(missing.map(r=>validate(r)),{onConflict:'id',ignoreDuplicates:true}).select('id')).length;
+ if(pending.length)updated=check(await db.from('rounds').update({status:'開催確定'}).in('id',pending.map(r=>r.id)).in('status',['仮予約','参加募集中']).gte('play_date',day).select('id')).length;
+ await load();$('month').value='all';render();msg('トーヨー月例：新規 '+added+'件、開催へ変更 '+updated+'件。');
+});
 
 setInterval(pollNotices,120000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollNotices();});

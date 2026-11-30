@@ -56,3 +56,5 @@ input[type=file]{max-width:100%}.toolbar{display:flex;justify-content:space-betw
 
 .notice-preview{border:1px solid #c7d6cb;border-radius:8px;padding:12px;margin:8px 0;background:#f5f8f5}.notice-preview p{margin:6px 0 0}
 
+
+.notice-alert{background:#fff1ed;border:2px solid #b42335;border-radius:10px;padding:16px;margin:12px 0;color:#8b1d2c;overflow-wrap:anywhere}.notice-alert strong{font-size:1.1rem}.notice-alert ul{margin:10px 0;padding-left:1.4em}.notice-alert .button{display:block;background:#a61e32;color:white;text-align:center;margin-top:10px}.notice-alert[hidden]{display:none!important}

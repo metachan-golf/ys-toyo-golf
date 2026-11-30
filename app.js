@@ -127,7 +127,11 @@ $('roundForm').onsubmit=async e=>{
   const r=validate({id:$('rid').value||crypto.randomUUID(),booker_id:$('booker').value||null,play_date:$('date').value,course:$('course').value,time1:$('time1').value,time2:$('time2').value||null,capacity:Number($('capacity').value),status:$('status').value,deadline:$('deadline').value||null,notes:$('notes').value});
   if(!isMonthly(r)&&!r.booker_id)throw Error('予約者を指定してください。');
   saveMsg('予約を保存中…');
+  const before=rounds.find(x=>x.id===r.id);
   check(await db.from('rounds').upsert(r));saved=true;
+  if(before&&isMonthly(r)&&storedStatus(r.status)!=='中止'&&(before.play_date!==r.play_date||time(before.time1)!==time(r.time1)||time(before.time2)!==time(r.time2))){
+   check(await db.from('golf_notices').insert({title:'トーヨー月例 日時変更',body:before.play_date+' '+time(before.time1)+' → '+r.play_date+' '+time(r.time1)+'（予定）',expires:r.play_date,pinned:false}));
+  }
   clearForm();await load();
   $('month').value=r.play_date.slice(0,7);render();
   saveMsg(r.play_date+' の予約を保存しました。参加状況一覧も更新しました。');

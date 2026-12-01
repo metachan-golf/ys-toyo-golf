@@ -58,3 +58,5 @@ input[type=file]{max-width:100%}.toolbar{display:flex;justify-content:space-betw
 
 
 .notice-alert{background:#fff1ed;border:2px solid #b42335;border-radius:10px;padding:16px;margin:12px 0;color:#8b1d2c;overflow-wrap:anywhere}.notice-alert strong{font-size:1.1rem}.notice-alert ul{margin:10px 0;padding-left:1.4em}.notice-alert .button{display:block;background:#a61e32;color:white;text-align:center;margin-top:10px}.notice-alert[hidden]{display:none!important}
+
+.planning-panel{padding:12px;margin:10px 0;border:1px solid #b9cabb;border-radius:8px;background:#f4f7f3}.planning-panel p{margin:6px 0;font-size:.9rem}.planning-short{color:#a52929;font-weight:600}

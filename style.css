@@ -60,3 +60,18 @@ input[type=file]{max-width:100%}.toolbar{display:flex;justify-content:space-betw
 .notice-alert{background:#fff1ed;border:2px solid #b42335;border-radius:10px;padding:16px;margin:12px 0;color:#8b1d2c;overflow-wrap:anywhere}.notice-alert strong{font-size:1.1rem}.notice-alert ul{margin:10px 0;padding-left:1.4em}.notice-alert .button{display:block;background:#a61e32;color:white;text-align:center;margin-top:10px}.notice-alert[hidden]{display:none!important}
 
 .planning-panel{padding:12px;margin:10px 0;border:1px solid #b9cabb;border-radius:8px;background:#f4f7f3}.planning-panel p{margin:6px 0;font-size:.9rem}.planning-short{color:#a52929;font-weight:600}
+/* v1.18.0 compact participant editor, mobile-first */
+.participant-editor{display:grid;gap:8px;margin-top:10px;padding:12px;border:1px solid #c9d9cd;border-radius:10px;background:#f6f9f6;min-width:0}
+.participant-editor strong{margin-top:5px;font-size:14px}
+.participant-editor .participant-row{display:flex;align-items:center;gap:5px;margin-bottom:6px;min-width:0}
+.participant-editor .participant-row select,.participant-editor .participant-row input{margin:0;min-width:0;flex:1;padding:8px;font-size:16px;min-height:44px}
+.participant-editor .guest-row select{flex:0 0 34%;max-width:34%}
+.participant-editor .participant-row button{flex:0 0 auto;min-height:44px;min-width:40px;padding:8px 10px}
+.participant-editor .participant-row button.primary{flex:1}
+.participant-editor .participant-choices{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.participant-editor .participant-choices button{font-size:13px;min-height:44px;padding:8px 2px;white-space:nowrap}
+.participant-editor>div>button{width:100%;min-height:44px;padding:8px}
+.participant-editor>input{margin:0;font-size:16px}.participant-editor .error:empty{display:none}
+.participant-open,.participant-confirm{display:block;width:100%;margin-top:8px;min-height:44px}
+.overview-table .total small{white-space:normal;overflow-wrap:anywhere;max-width:160px}
+@media(max-width:400px){.participant-editor{padding:8px}.participant-editor .participant-row{gap:4px}.participant-editor .participant-row button{padding:7px;min-width:36px}.participant-editor .guest-row select{flex-basis:34%}}

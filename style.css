@@ -75,3 +75,5 @@ input[type=file]{max-width:100%}.toolbar{display:flex;justify-content:space-betw
 .participant-open,.participant-confirm{display:block;width:100%;margin-top:8px;min-height:44px}
 .overview-table .total small{white-space:normal;overflow-wrap:anywhere;max-width:160px}
 @media(max-width:400px){.participant-editor{padding:8px}.participant-editor .participant-row{gap:4px}.participant-editor .participant-row button{padding:7px;min-width:36px}.participant-editor .guest-row select{flex-basis:34%}}
+
+.companion-fee{font-weight:600;color:#175840;margin:.35rem 0;overflow-wrap:anywhere;}

@@ -194,11 +194,11 @@ $('exportCsv').onclick=()=>run(async()=>{await load();download('reservations.csv
 $('share').onclick=()=>run(async()=>{const text='【トーヨーCC 参加予定】\n'+visibleRounds().map(r=>dateLabel(r.play_date)+' '+roundLabel(r)+' '+statusLabel(r.status)+'\n予約者：'+bookerName(r)+(needsCancelCheck(r)?'\n'+warningText(r):'')+'\n'+members.map(m=>{const a=answerFor(r,m);return m.name+'：'+(a?.answer||'－')+(a?.guests?' ＋ゲスト'+a.guests:'');}).join('\n')+(extraSummary(r)?'\n'+extraSummary(r):'')+(companionFeeText(r)?'\n'+companionFeeText(r):'')).join('\n\n');await navigator.clipboard.writeText(text);msg('LINE共有用テキストをコピーしました。');});
 let displayedDay=today();function refreshDay(){if(me&&!activityPage&&!busy&&today()!==displayedDay){run(async()=>{await load();displayedDay=today();});}}document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay();});setInterval(refreshDay,60000);
 let activityPending=false;
-function clearActivity(){const el=$('activityList');if(el)el.replaceChildren();if($('activitySection'))$('activitySection').hidden=true;}
+function clearActivity(){const el=$('activityList');if(el)el.replaceChildren();if($('activitySection'))$('activitySection').hidden=true;const pw=$('passwordAdminSection');if(pw){pw.replaceChildren();pw.hidden=true;}}
 function deviceType(){const u=navigator.userAgent;return /Android/i.test(u)?'Android':/iPhone|iPad|iPod/i.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'iPhone/iPad':/Windows|Macintosh|Linux|CrOS/i.test(u)?'PC':'その他';}
 async function recordActivity(){if(!me||document.hidden||activityPending)return;activityPending=true;try{check(await db.rpc('record_member_activity',{p_device:deviceType()}));}catch(e){console.warn('利用状況記録:',e.message);}finally{activityPending=false;}}
 function activityDate(v){return v?new Date(v).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):'未記録';}
-async function showActivity(){if(!activityPage||!me?.admin)return;const uid=me.id, root=$('activityList');$('activitySection').hidden=false;try{const rows=check(await db.rpc('get_member_activity'));if(me?.id!==uid)return;root.replaceChildren();for(const m of sortedMembers()){const r=rows.find(x=>x.member_id===m.id);const card=node('div',undefined,'activity-card');card.append(node('strong',m.name),node('span',r?.recent?'直近5分以内にアクセス':r?.last_access?'アクセス記録あり':'アクセス未記録','muted'),node('div','最終ログイン：'+activityDate(r?.last_sign_in)),node('div','最終アクセス：'+activityDate(r?.last_access)),node('div','確認したログイン回数：'+(r?.login_count??0)+' 回'),node('div','最終利用端末：'+(r?.device||'未記録')));root.append(card);}$('activityNotice').textContent='取得：'+activityDate(new Date());await passwordAdminControls(root,uid);}catch(e){if(me?.id===uid)$('activityNotice').textContent='利用状況を取得できません：'+e.message;}}
+async function showActivity(){if(!activityPage||!me?.admin)return;const uid=me.id, root=$('activityList');const previous=$('passwordAdminSection');if(previous){previous.replaceChildren();previous.hidden=true;}$('activitySection').hidden=false;try{const rows=check(await db.rpc('get_member_activity'));if(me?.id!==uid)return;root.replaceChildren();for(const m of sortedMembers()){const r=rows.find(x=>x.member_id===m.id);const card=node('div',undefined,'activity-card');card.append(node('strong',m.name),node('span',r?.recent?'直近5分以内にアクセス':r?.last_access?'アクセス記録あり':'アクセス未記録','muted'),node('div','最終ログイン：'+activityDate(r?.last_sign_in)),node('div','最終アクセス：'+activityDate(r?.last_access)),node('div','確認したログイン回数：'+(r?.login_count??0)+' 回'),node('div','最終利用端末：'+(r?.device||'未記録')));root.append(card);}$('activityNotice').textContent='取得：'+activityDate(new Date());const pwRoot=$('passwordAdminSection');if(pwRoot){pwRoot.replaceChildren();pwRoot.hidden=true;try{await passwordAdminControls(pwRoot,uid);if(me?.id===uid)pwRoot.hidden=false;}catch(e){if(me?.id===uid){pwRoot.replaceChildren(node('h3','パスワード管理'),node('p','パスワード管理情報を取得できません：'+e.message,'error'));pwRoot.hidden=false;}}}}catch(e){if(me?.id===uid)$('activityNotice').textContent='利用状況を取得できません：'+e.message;}}
 $('activityReload')?.addEventListener('click',async()=>{await recordActivity();await showActivity();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)recordActivity();});
 setInterval(()=>{if(!document.hidden)recordActivity();},120000);
@@ -226,12 +226,13 @@ $('passwordGateLogout').onclick=()=>run(async()=>{check(await db.auth.signOut({s
 async function passwordAdminControls(root,uid){
  if(!me?.admin||me.id!==uid)return;
  const states=check(await db.rpc('golf_password_admin_status'));if(me?.id!==uid)return;
- const section=node('section',undefined,'password-admin');section.append(node('h3','パスワード管理'),node('p','仮パスワードを発行し、本人へ個別に伝えてください。次のログイン時に変更が必要です。','muted'));
+ const section=node('div',undefined,'password-admin');section.append(node('h3','パスワード管理'),node('p','パスワードを忘れた場合などに使用してください。仮パスワードは本人へ個別に伝えてください。リセット後は変更が必要です。','muted'));
  for(const m of sortedMembers().filter(x=>!x.admin)){
-  const state=states.find(x=>x.member_id===m.id),card=node('article',undefined,'activity-card');
-  card.append(node('strong',m.name),node('p',state?.pending?'変更処理中':state?.required?'パスワード変更待ち':'変更必須なし','muted'));
-  if(state?.changed_at)card.append(node('small','最終変更：'+activityDate(state.changed_at)));
-  if(state?.reset_at)card.append(node('small','最終リセット：'+activityDate(state.reset_at)));
+  const state=states.find(x=>x.member_id===m.id),card=node('article',undefined,'password-member');
+  const details=node('div',undefined,'password-member-details');details.append(node('strong',m.name),node('p',state?.pending?'変更処理中':state?.required?'パスワード変更待ち':state?.changed_at?'変更済み':'変更必須なし','muted'));
+  if(state?.changed_at)details.append(node('small','最終変更：'+activityDate(state.changed_at)));
+  if(state?.reset_at)details.append(node('small','最終リセット：'+activityDate(state.reset_at)));
+  card.append(details);
   const result=node('div',undefined,'password-result');result.hidden=true;
   card.append(button('パスワードリセット',async()=>{
    if(!me?.admin)throw Error('管理者専用です。');

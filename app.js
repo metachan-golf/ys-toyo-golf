@@ -43,7 +43,7 @@ function isMonthly(r){return /^MONTHLY-\d{4}-\d{2}$/.test(r.id);}
 function roundLabel(r){return isMonthly(r)?'トーヨー月例 '+time(r.time1)+'（予定）':r.course+' '+time(r.time1)+(r.time2?' / '+time(r.time2):'');}
 function bookerName(r){if(isMonthly(r))return '対象外';return members.find(m=>m.id===r.booker_id)?.name||'未設定';}
 function daysBefore(r,n){const d=new Date(r.play_date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-n);return d.toISOString().slice(0,10);}
-function cancelDate(r){return daysBefore(r,4);}
+function cancelDate(r){return daysBefore(r,1);}
 function responseDate(r){return r.deadline&&r.deadline<daysBefore(r,7)?r.deadline:daysBefore(r,7);}
 function statusLabel(status){return status==='開催確定'?'開催':status==='開催終了'?'終了':status==='参加募集中'?'仮予約':status;}
 function needsCancelCheck(r){return !isMonthly(r)&&['仮予約','参加募集中','中止'].includes(r.status);}

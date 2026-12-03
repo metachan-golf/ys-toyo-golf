@@ -9,16 +9,16 @@
   <link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <script defer src="pwa.js?v=1.18.8"></script>
+  <script defer src="pwa.js?v=1.18.9"></script>
   <title>ys TOYO GOLF CLUB｜ワイズ トーヨーCCの会</title>
   <meta name="robots" content="noindex,nofollow">
 
-  <link rel="stylesheet" href="style.css?v=1.18.8">
+  <link rel="stylesheet" href="style.css?v=1.18.9">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
-  <script defer src="weather.js?v=1.18.8"></script>
-  <script defer src="features.js?v=1.18.8"></script>
-  <script defer src="app.js?v=1.18.8"></script>
+  <script defer src="weather.js?v=1.18.9"></script>
+  <script defer src="features.js?v=1.18.9"></script>
+  <script defer src="app.js?v=1.18.9"></script>
 </head>
 <body>
   <header>
@@ -43,6 +43,20 @@
         <label>パスワード<input id="password" type="password" autocomplete="current-password" required></label>
         <button>ログイン</button>
       </form>
+    </section>
+
+    <section id="passwordGate" hidden data-nosnippet>
+      <h2>パスワード変更が必要です</h2>
+      <p>安全のため、新しいパスワードを設定してください。変更後は再ログインしてください。</p>
+      <p class="muted">半角6文字以上（8文字以上推奨）。英大文字・小文字・数字を各1文字以上。記号も使用できます。</p>
+      <form id="passwordChangeForm">
+        <label>現在のパスワード<input id="currentPassword" type="password" autocomplete="current-password" required></label>
+        <label>新しいパスワード<input id="newPassword" type="password" autocomplete="new-password" minlength="6" maxlength="72" required></label>
+        <label>新しいパスワード（確認）<input id="confirmPassword" type="password" autocomplete="new-password" minlength="6" maxlength="72" required></label>
+        <button type="submit">変更して再ログイン</button>
+      </form>
+      <p id="passwordGateNotice" role="status" aria-live="polite"></p>
+      <button id="passwordGateLogout" type="button" class="secondary">ログアウト</button>
     </section>
 
     <section id="club" hidden data-nosnippet>
@@ -101,7 +115,7 @@
     </section>
   </main>
   <footer class="site-footer">
-    <div class="footer-club">ys TOYO GOLF CLUB <small>v1.18.8</small></div>
+    <div class="footer-club">ys TOYO GOLF CLUB <small>v1.18.9</small></div>
     <div class="footer-credit"><span class="footer-since">since 2026/11</span><span class="footer-separator" aria-hidden="true"></span><span>powered by <a href="https://metachan.jp/" target="_blank" rel="noopener noreferrer">めたちゃんDX相談所 <span aria-hidden="true">↗</span></a></span></div>
   </footer>
 </body>

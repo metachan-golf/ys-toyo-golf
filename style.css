@@ -77,3 +77,5 @@ input[type=file]{max-width:100%}.toolbar{display:flex;justify-content:space-betw
 @media(max-width:400px){.participant-editor{padding:8px}.participant-editor .participant-row{gap:4px}.participant-editor .participant-row button{padding:7px;min-width:36px}.participant-editor .guest-row select{flex-basis:34%}}
 
 .companion-fee{font-weight:600;color:#175840;margin:.35rem 0;overflow-wrap:anywhere;}
+
+#passwordGate{max-width:520px;margin:16px auto}#passwordGate label{display:block;margin:12px 0}#passwordGate input{width:100%;font-size:16px}#passwordGate button{width:100%;margin-top:8px}.password-admin{margin-top:20px}.password-result{padding:12px;background:#fff8e7;border:1px solid #d7be75;border-radius:8px;overflow-wrap:anywhere}.password-result input{width:100%;font-size:16px}.password-result button{margin:6px 4px 0 0}

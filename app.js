@@ -57,7 +57,7 @@ $('share').hidden=adminPage;$('answerLegend').hidden=adminPage;
 const activeLink=document.querySelector('.page-nav a[href="'+(featurePage?featurePage+'.html':activityPage?'activity.html':adminPage?'admin.html':overviewPage?'overview.html':'index.html')+'"]');activeLink?.setAttribute('aria-current','page');
 function visibleRounds(){return upcoming().filter(r=>$('month').value==='all'||r.play_date.startsWith($('month').value));}
 async function load(){const [m,r,a]=await Promise.all([db.from('members').select('*'),db.from('rounds').select('*').order('play_date').order('time1'),db.from('attendance').select('*')]);members=check(m).map(x=>({...x,name:x.name.replace(/さん$/,'')}));rounds=check(r);answers=check(a);await featureLoad();updateNoticeBadge();lastLoaded=new Date();const booker=$('booker').value;$('booker').replaceChildren(new Option('選択してください',''),...sortedMembers().map(m=>new Option(m.name,m.id)));$('booker').value=booker;const old=$('month').value;const months=[...new Set(upcoming().map(r=>r.play_date.slice(0,7)))];$('month').replaceChildren(new Option('すべて','all'),...months.map(m=>new Option(m.replace('-','年')+'月',m)));$('month').value=months.includes(old)||old==='all'?old:(months.find(m=>m>=today().slice(0,7))||months[0]||'all');const target=new URLSearchParams(location.search).get('round');if(target&&!overviewPage&&upcoming().some(r=>r.id===target)){const r=upcoming().find(r=>r.id===target);$('month').value=r.play_date.slice(0,7);history.replaceState(null,'',location.pathname);render();document.getElementById('round-'+target)?.scrollIntoView();}else render();}
-async function session(){const s=check(await db.auth.getSession()).session;$('club').hidden=true;$('login').hidden=false;me=null;scoreData=[];noticeData=[];noticesLoaded=false;receiptReady=false;noticeReceipts=[];updateNoticeBadge();featureRoot()?.replaceChildren();clearActivity();$('adminMenu').hidden=true;$('activityMenu').hidden=true;$('admin').hidden=true;$('schedulePage').hidden=overviewPage||adminPage||activityPage||!!featurePage;members=[];rounds=[];answers=[];$('rounds').replaceChildren();$('overviewTable').replaceChildren();$('overviewUpdated').textContent='';$('csvNotice').textContent='';$('saveNotice').textContent='';$('deleteNotice').textContent='';lastLoaded=null;if(!s)return;const m=check(await db.from('members').select('*').eq('id',s.user.id).maybeSingle());if(!m){await db.auth.signOut();throw Error('会員登録がありません。管理者へご連絡ください。');}me=m;$('who').textContent=m.name.replace(/さん$/,'')+(m.admin?'（管理者）':'');$('adminMenu').hidden=!m.admin;$('activityMenu').hidden=!m.admin;$('admin').hidden=!m.admin||!adminPage;$('schedulePage').hidden=overviewPage||activityPage||!!featurePage||(adminPage&&!m.admin);$('login').hidden=true;$('club').hidden=false;if((adminPage||activityPage)&&!m.admin){msg('管理者専用ページです。',true);return;}if(activityPage){members=check(await db.from('members').select('*')).map(x=>({...x,name:x.name.replace(/さん$/,'')}));await recordActivity();await showActivity();return;}await load();$('booker').value=me.id;await recordActivity();}
+async function session(){const s=check(await db.auth.getSession()).session;$('club').hidden=true;$('login').hidden=false;me=null;scoreData=[];noticeData=[];noticesLoaded=false;receiptReady=false;noticeReceipts=[];updateNoticeBadge();featureRoot()?.replaceChildren();clearActivity();$('adminMenu').hidden=true;$('activityMenu').hidden=true;$('admin').hidden=true;$('schedulePage').hidden=overviewPage||adminPage||activityPage||!!featurePage;members=[];rounds=[];answers=[];$('rounds').replaceChildren();$('overviewTable').replaceChildren();$('overviewUpdated').textContent='';$('csvNotice').textContent='';$('saveNotice').textContent='';$('deleteNotice').textContent='';lastLoaded=null;$('passwordGate').hidden=true;$('passwordChangeForm').reset();if(!s)return;const gate=check(await db.rpc('golf_password_status'));if(gate==='relogin'){await db.auth.signOut({scope:'local'});msg('パスワードが更新されました。新しいパスワードでログインしてください。');return;}if(gate!=='ok'){$('login').hidden=true;$('passwordGate').hidden=false;$('passwordChangeForm').hidden=gate!=='change';$('passwordGateNotice').textContent=gate==='change'?'新しいパスワードを設定してください。':'パスワード変更処理中です。管理者へご連絡ください。';return;}const m=check(await db.from('members').select('*').eq('id',s.user.id).maybeSingle());if(!m){await db.auth.signOut();throw Error('会員登録がありません。管理者へご連絡ください。');}me=m;$('who').textContent=m.name.replace(/さん$/,'')+(m.admin?'（管理者）':'');$('adminMenu').hidden=!m.admin;$('activityMenu').hidden=!m.admin;$('admin').hidden=!m.admin||!adminPage;$('schedulePage').hidden=overviewPage||activityPage||!!featurePage||(adminPage&&!m.admin);$('login').hidden=true;$('club').hidden=false;if((adminPage||activityPage)&&!m.admin){msg('管理者専用ページです。',true);return;}if(activityPage){members=check(await db.from('members').select('*')).map(x=>({...x,name:x.name.replace(/さん$/,'')}));await recordActivity();await showActivity();return;}await load();$('booker').value=me.id;await recordActivity();}
 function sortedMembers(){const order=['谷中','森山','青木','遠藤'];return [...members].sort((a,b)=>(order.includes(a.name)?order.indexOf(a.name):99)-(order.includes(b.name)?order.indexOf(b.name):99)||a.name.localeCompare(b.name,'ja'));}
 function renderOverview(){
  const root=$('overviewTable');root.replaceChildren();
@@ -142,7 +142,7 @@ function csvRows(text){
 }
 function download(name,text){const url=URL.createObjectURL(new Blob(['\uFEFF'+text],{type:'text/csv;charset=utf-8'}));const a=node('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function quote(v){let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';}
-$('loginForm').onsubmit=e=>{e.preventDefault();run(async()=>{check(await db.auth.signInWithPassword({email:$('loginMember').value+'@ys-toyo.example',password:$('password').value}));$('password').value='';await session();msg('ログインしました。');});};
+$('loginForm').onsubmit=e=>{e.preventDefault();run(async()=>{check(await db.auth.signInWithPassword({email:$('loginMember').value+'@ys-toyo.example',password:$('password').value}));$('password').value='';await session();if(me)msg('ログインしました。');});};
 $('logout').onclick=()=>run(async()=>{check(await db.auth.signOut());await session();msg('ログアウトしました。');});$('reload').onclick=()=>run(load);$('overviewReload').onclick=()=>run(load);$('month').onchange=render;$('clearForm').onclick=()=>{clearForm();$('saveNotice').textContent='';};
 function saveMsg(text,error=false){const n=$('saveNotice');n.textContent=text;n.className=error?'csv-error':'csv-success';}
 $('roundForm').onsubmit=async e=>{
@@ -198,11 +198,60 @@ function clearActivity(){const el=$('activityList');if(el)el.replaceChildren();i
 function deviceType(){const u=navigator.userAgent;return /Android/i.test(u)?'Android':/iPhone|iPad|iPod/i.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'iPhone/iPad':/Windows|Macintosh|Linux|CrOS/i.test(u)?'PC':'その他';}
 async function recordActivity(){if(!me||document.hidden||activityPending)return;activityPending=true;try{check(await db.rpc('record_member_activity',{p_device:deviceType()}));}catch(e){console.warn('利用状況記録:',e.message);}finally{activityPending=false;}}
 function activityDate(v){return v?new Date(v).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):'未記録';}
-async function showActivity(){if(!activityPage||!me?.admin)return;const uid=me.id, root=$('activityList');$('activitySection').hidden=false;try{const rows=check(await db.rpc('get_member_activity'));if(me?.id!==uid)return;root.replaceChildren();for(const m of sortedMembers()){const r=rows.find(x=>x.member_id===m.id);const card=node('div',undefined,'activity-card');card.append(node('strong',m.name),node('span',r?.recent?'直近5分以内にアクセス':r?.last_access?'アクセス記録あり':'アクセス未記録','muted'),node('div','最終ログイン：'+activityDate(r?.last_sign_in)),node('div','最終アクセス：'+activityDate(r?.last_access)),node('div','確認したログイン回数：'+(r?.login_count??0)+' 回'),node('div','最終利用端末：'+(r?.device||'未記録')));root.append(card);}$('activityNotice').textContent='取得：'+activityDate(new Date());}catch(e){if(me?.id===uid)$('activityNotice').textContent='利用状況を取得できません：'+e.message;}}
+async function showActivity(){if(!activityPage||!me?.admin)return;const uid=me.id, root=$('activityList');$('activitySection').hidden=false;try{const rows=check(await db.rpc('get_member_activity'));if(me?.id!==uid)return;root.replaceChildren();for(const m of sortedMembers()){const r=rows.find(x=>x.member_id===m.id);const card=node('div',undefined,'activity-card');card.append(node('strong',m.name),node('span',r?.recent?'直近5分以内にアクセス':r?.last_access?'アクセス記録あり':'アクセス未記録','muted'),node('div','最終ログイン：'+activityDate(r?.last_sign_in)),node('div','最終アクセス：'+activityDate(r?.last_access)),node('div','確認したログイン回数：'+(r?.login_count??0)+' 回'),node('div','最終利用端末：'+(r?.device||'未記録')));root.append(card);}$('activityNotice').textContent='取得：'+activityDate(new Date());await passwordAdminControls(root,uid);}catch(e){if(me?.id===uid)$('activityNotice').textContent='利用状況を取得できません：'+e.message;}}
 $('activityReload')?.addEventListener('click',async()=>{await recordActivity();await showActivity();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)recordActivity();});
 setInterval(()=>{if(!document.hidden)recordActivity();},120000);
 $('calendarAll')?.addEventListener('click',()=>run(async()=>{const rs=upcoming().filter(calEligible);if(!rs.length)throw Error('開催確定・参加回答済みの予定がありません。');icsCal(rs);}));
+
+// Forced password change and admin reset. The Edge Function verifies authority server-side.
+function strongPassword(p){return /^[\x21-\x7e]{6,72}$/.test(p)&&/[a-z]/.test(p)&&/[A-Z]/.test(p)&&/[0-9]/.test(p);}
+async function passwordRequest(body){
+ const result=await db.functions.invoke('password-management',{body});
+ if(result.error){let detail='パスワード処理に失敗しました。接続・設定を確認してください。';try{const r=await result.error.context?.json();if(typeof r?.error==='string')detail=r.error;}catch{}throw Error(detail);}
+ if(!result.data?.ok)throw Error('パスワード処理に失敗しました。');return result.data;
+}
+$('passwordChangeForm').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const cur=$('currentPassword').value,pw=$('newPassword').value,again=$('confirmPassword').value;
+ if(!strongPassword(pw))throw Error('半角6文字以上、英大文字・小文字・数字を各1文字以上含めてください（8文字以上推奨）。');
+ if(pw!==again)throw Error('新しいパスワードと確認入力が一致しません。');
+ if(cur===pw)throw Error('現在とは異なるパスワードを設定してください。');
+ try{await passwordRequest({action:'self',current_password:cur,new_password:pw});}finally{$('passwordChangeForm').reset();}
+ // Password update can invalidate the previous Auth session; always return to sign-in.
+ try{await db.auth.signOut({scope:'local'});}catch{}
+ $('passwordGate').hidden=true;$('club').hidden=true;$('login').hidden=false;me=null;
+ msg('パスワードを変更しました。新しいパスワードでログインしてください。');
+ });};
+$('passwordGateLogout').onclick=()=>run(async()=>{check(await db.auth.signOut({scope:'local'}));await session();msg('ログアウトしました。');});
+async function passwordAdminControls(root,uid){
+ if(!me?.admin||me.id!==uid)return;
+ const states=check(await db.rpc('golf_password_admin_status'));if(me?.id!==uid)return;
+ const section=node('section',undefined,'password-admin');section.append(node('h3','パスワード管理'),node('p','仮パスワードを発行し、本人へ個別に伝えてください。次のログイン時に変更が必要です。','muted'));
+ for(const m of sortedMembers().filter(x=>!x.admin)){
+  const state=states.find(x=>x.member_id===m.id),card=node('article',undefined,'activity-card');
+  card.append(node('strong',m.name),node('p',state?.pending?'変更処理中':state?.required?'パスワード変更待ち':'変更必須なし','muted'));
+  if(state?.changed_at)card.append(node('small','最終変更：'+activityDate(state.changed_at)));
+  if(state?.reset_at)card.append(node('small','最終リセット：'+activityDate(state.reset_at)));
+  const result=node('div',undefined,'password-result');result.hidden=true;
+  card.append(button('パスワードリセット',async()=>{
+   if(!me?.admin)throw Error('管理者専用です。');
+   if(!confirm(m.name+' さんの現在のパスワードを無効にし、仮パスワードを発行しますか？'))return;
+   result.replaceChildren();result.hidden=true;
+   const r=await passwordRequest({action:'reset',member_id:m.id});
+   if(typeof r.temporary_password!=='string')throw Error('仮パスワードを取得できませんでした。再発行してください。');
+   const secret=node('input');secret.type='text';secret.readOnly=true;secret.value=r.temporary_password;secret.autocomplete='off';secret.setAttribute('aria-label','仮パスワード');
+   const copy=node('button','コピー','secondary');copy.type='button';copy.onclick=async()=>{try{await navigator.clipboard.writeText(secret.value);msg('仮パスワードをコピーしました。本人へ個別に伝えてください。');}catch{secret.select();msg('仮パスワードを選択しました。手動でコピーしてください。');}};
+   const close=node('button','閉じる','secondary');close.type='button';close.onclick=()=>{secret.value='';result.replaceChildren();result.hidden=true;run(showActivity);};
+   result.append(node('p','発行した仮パスワード（この画面でのみ表示）'),secret,copy,close);result.hidden=false;
+   msg(m.name+' さんのリセットが完了しました。');
+  }),result);section.append(card);
+ }
+ root.append(section);
+}
+let checkingPasswordGate=false;
+async function refreshPasswordGate(){if(!me||document.hidden||busy||checkingPasswordGate)return;checkingPasswordGate=true;try{const status=check(await db.rpc('golf_password_status'));if(status!=='ok')await run(session);}catch(e){console.warn('パスワード状態を確認できません。');}finally{checkingPasswordGate=false;}}
+setInterval(refreshPasswordGate,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPasswordGate();});
+
 run(session);
 
 // Monthly competition: stable IDs; update only future provisional monthly status.

@@ -208,3 +208,6 @@ Open-Meteo（非商用利用）からトーヨーカントリークラブ周辺�
 - 利用状況カードとパスワード管理を独立表示。スマートフォンでは狭い画面で1列表示。
 - 既存3名の一律変更必須化は見送り。12_password_enforce.sql は実行不要。リセット時の変更必須化と既存の強度・権限制御は維持。
 - Supabaseへの追加SQL・Edge Function変更は不要（v1.18.9の導入済み環境）。
+
+## Ver.1.18.11
+Cloudflare Turnstile対応。turnstile-config.js に公開Site Keyを設定するまで従来どおり。Supabase側のCAPTCHAはEdge Function更新とサイト反映後に有効化すること。秘密鍵はGitHubへ登録しない。

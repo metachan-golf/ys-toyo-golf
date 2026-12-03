@@ -142,7 +142,7 @@ function csvRows(text){
 }
 function download(name,text){const url=URL.createObjectURL(new Blob(['\uFEFF'+text],{type:'text/csv;charset=utf-8'}));const a=node('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function quote(v){let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';}
-$('loginForm').onsubmit=e=>{e.preventDefault();run(async()=>{check(await db.auth.signInWithPassword({email:$('loginMember').value+'@ys-toyo.example',password:$('password').value}));$('password').value='';await session();if(me)msg('ログインしました。');});};
+$('loginForm').onsubmit=e=>{e.preventDefault();run(async()=>{const captchaToken=GolfCaptcha.take('login');try{check(await db.auth.signInWithPassword({email:$('loginMember').value+'@ys-toyo.example',password:$('password').value,...(captchaToken?{options:{captchaToken}}:{})}));}finally{GolfCaptcha.reset('login');}$('password').value='';await session();if(me)msg('ログインしました。');});};
 $('logout').onclick=()=>run(async()=>{check(await db.auth.signOut());await session();msg('ログアウトしました。');});$('reload').onclick=()=>run(load);$('overviewReload').onclick=()=>run(load);$('month').onchange=render;$('clearForm').onclick=()=>{clearForm();$('saveNotice').textContent='';};
 function saveMsg(text,error=false){const n=$('saveNotice');n.textContent=text;n.className=error?'csv-error':'csv-success';}
 $('roundForm').onsubmit=async e=>{
@@ -216,7 +216,7 @@ $('passwordChangeForm').onsubmit=e=>{e.preventDefault();run(async()=>{
  if(!strongPassword(pw))throw Error('半角6文字以上、英大文字・小文字・数字を各1文字以上含めてください（8文字以上推奨）。');
  if(pw!==again)throw Error('新しいパスワードと確認入力が一致しません。');
  if(cur===pw)throw Error('現在とは異なるパスワードを設定してください。');
- try{await passwordRequest({action:'self',current_password:cur,new_password:pw});}finally{$('passwordChangeForm').reset();}
+ const captchaToken=GolfCaptcha.take('change');try{await passwordRequest({action:'self',current_password:cur,new_password:pw,...(captchaToken?{captcha_token:captchaToken}:{})});}finally{GolfCaptcha.reset('change');$('passwordChangeForm').reset();}
  // Password update can invalidate the previous Auth session; always return to sign-in.
  try{await db.auth.signOut({scope:'local'});}catch{}
  $('passwordGate').hidden=true;$('club').hidden=true;$('login').hidden=false;me=null;

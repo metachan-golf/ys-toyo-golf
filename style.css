@@ -82,3 +82,5 @@ input[type=file]{max-width:100%}.toolbar{display:flex;justify-content:space-betw
 
 /* v1.18.10: password management is outside the activity grid. */
 #activityList{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#activityList .activity-card{min-width:0;overflow-wrap:anywhere;align-content:start}#passwordAdminSection .password-admin{margin:0}#passwordAdminSection h3{margin:0 0 8px}.password-member{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;margin:10px 0;padding:12px}.password-member-details{min-width:0;overflow-wrap:anywhere}.password-member-details strong{color:#174635}.password-member-details p{margin:3px 0}.password-member-details small{display:block}.password-member>button{font-size:14px;padding:10px 12px}.password-member .password-result{grid-column:1/-1;min-width:0}@media(max-width:440px){#activityList{grid-template-columns:minmax(0,1fr)}.password-member>button{font-size:13px;padding:10px 8px}}@media(max-width:320px){.password-member{grid-template-columns:minmax(0,1fr)}}
+
+.captcha-area{margin:10px 0;min-width:0;max-width:100%}.captcha-area p{margin:5px 0}.captcha-area button{margin:4px 0}

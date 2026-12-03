@@ -9,16 +9,18 @@
   <link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <script defer src="pwa.js?v=1.18.10"></script>
+  <script defer src="pwa.js?v=1.18.11"></script>
   <title>ys TOYO GOLF CLUB｜ワイズ トーヨーCCの会</title>
   <meta name="robots" content="noindex,nofollow">
 
-  <link rel="stylesheet" href="style.css?v=1.18.10">
+  <link rel="stylesheet" href="style.css?v=1.18.11">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
-  <script defer src="weather.js?v=1.18.10"></script>
-  <script defer src="features.js?v=1.18.10"></script>
-  <script defer src="app.js?v=1.18.10"></script>
+  <script defer src="weather.js?v=1.18.11"></script>
+  <script defer src="features.js?v=1.18.11"></script>
+  <script defer src="turnstile-config.js?v=1.18.11"></script>
+  <script defer src="turnstile.js?v=1.18.11"></script>
+  <script defer src="app.js?v=1.18.11"></script>
 </head>
 <body>
   <header>
@@ -41,6 +43,7 @@
       <form id="loginForm">
         <label>メンバー<select id="loginMember" autocomplete="username" required><option value="">選択してください</option><option value="yanaka">谷中</option><option value="moriyama">森山</option><option value="aoki">青木</option><option value="endo">遠藤</option></select></label>
         <label>パスワード<input id="password" type="password" autocomplete="current-password" required></label>
+        <div class="captcha-area" id="captcha-login" hidden><div id="captcha-login-widget"></div><p class="muted" id="captcha-login-status" role="status" aria-live="polite"></p><button type="button" class="secondary" id="captcha-login-retry" hidden>認証をやり直す</button></div>
         <button>ログイン</button>
       </form>
     </section>
@@ -53,6 +56,7 @@
         <label>現在のパスワード<input id="currentPassword" type="password" autocomplete="current-password" required></label>
         <label>新しいパスワード<input id="newPassword" type="password" autocomplete="new-password" minlength="6" maxlength="72" required></label>
         <label>新しいパスワード（確認）<input id="confirmPassword" type="password" autocomplete="new-password" minlength="6" maxlength="72" required></label>
+        <div class="captcha-area" id="captcha-change" hidden><div id="captcha-change-widget"></div><p class="muted" id="captcha-change-status" role="status" aria-live="polite"></p><button type="button" class="secondary" id="captcha-change-retry" hidden>認証をやり直す</button></div>
         <button type="submit">変更して再ログイン</button>
       </form>
       <p id="passwordGateNotice" role="status" aria-live="polite"></p>
@@ -115,7 +119,7 @@
     </section>
   </main>
   <footer class="site-footer">
-    <div class="footer-club">ys TOYO GOLF CLUB <small>v1.18.10</small></div>
+    <div class="footer-club">ys TOYO GOLF CLUB <small>v1.18.11</small></div>
     <div class="footer-credit"><span class="footer-since">since 2026/11</span><span class="footer-separator" aria-hidden="true"></span><span>powered by <a href="https://metachan.jp/" target="_blank" rel="noopener noreferrer">めたちゃんDX相談所 <span aria-hidden="true">↗</span></a></span></div>
   </footer>
 </body>

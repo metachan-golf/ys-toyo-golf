@@ -87,3 +87,10 @@ input[type=file]{max-width:100%}.toolbar{display:flex;justify-content:space-betw
 
 /* v1.19.0 reservation sharing */
 .reservation-rules{background:#fff;border:1px solid #d7e0d8;border-radius:12px;margin:12px 0;padding:12px 14px}.reservation-rules summary{cursor:pointer;font-weight:700;padding:4px 0}.reservation-rules table{border-collapse:collapse;width:100%;font-size:14px}.reservation-rules td,.reservation-rules th{padding:8px 5px;text-align:left;border-bottom:1px solid #d7e0d8}.reservation-rules ul{padding-left:1.5em;font-size:14px}.page-nav a{flex:1 1 0;min-width:0;white-space:nowrap;padding:10px 5px;font-size:14px}#rounds article{padding:14px;margin:10px 0}.calendar-links{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.calendar-links>*{flex:1 1 auto;font-size:13px;padding:9px 8px}@media(max-width:640px){header{padding:14px 12px}.brand-logo{width:68px;border-radius:12px}.brand-copy small{font-size:10px}.brand-copy h1{font-size:20px;margin:2px 0}.brand-copy p{font-size:12px}main{padding:10px}.member{font-size:14px}}
+
+/* v1.19.1: admin-only activity screen */
+.activity-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.activity-card{border:1px solid #c7d6cb;border-radius:10px;padding:12px;display:grid;gap:5px;font-size:.9rem;min-width:0;overflow-wrap:anywhere}
+.activity-card strong{font-size:1.05rem;color:#174635}
+.activity-history-table{min-width:520px}
+@media(max-width:480px){.activity-list{grid-template-columns:1fr}.page-nav:has(#activityMenu:not([hidden])) a{flex:1 1 40%}}

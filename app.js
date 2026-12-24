@@ -60,12 +60,13 @@ function calendarButtons(r){const e=calEntry(r),wrap=node('div',undefined,'calen
 
 const overviewPage=location.pathname.endsWith('/overview.html');
 const adminPage=location.pathname.endsWith('/admin.html');
-$('schedulePage').hidden=overviewPage||adminPage;$('overview').hidden=!overviewPage;
-$('share').hidden=adminPage;$('answerLegend').hidden=adminPage;
-const activeLink=document.querySelector('.page-nav a[href="'+(adminPage?'admin.html':overviewPage?'overview.html':'index.html')+'"]');activeLink?.setAttribute('aria-current','page');
+const activityPage=location.pathname.endsWith('/activity.html');
+$('schedulePage').hidden=overviewPage||adminPage||activityPage;$('overview').hidden=!overviewPage;
+$('share').hidden=adminPage||activityPage;$('answerLegend').hidden=adminPage||activityPage;
+const activeLink=document.querySelector('.page-nav a[href="'+(activityPage?'activity.html':adminPage?'admin.html':overviewPage?'overview.html':'index.html')+'"]');activeLink?.setAttribute('aria-current','page');
 function visibleRounds(){return upcoming().filter(r=>$('month').value==='all'||r.play_date.startsWith($('month').value));}
 async function load(){const [m,r,a]=await Promise.all([db.from('members').select('*'),db.from('rounds').select('*').order('play_date').order('time1'),db.from('attendance').select('*')]);members=check(m).map(x=>({...x,name:x.name.replace(/さん$/,'')}));rounds=check(r);answers=check(a);lastLoaded=new Date();const booker=$('booker').value;$('booker').replaceChildren(new Option('選択してください',''),...sortedMembers().map(m=>new Option(m.name,m.id)));$('booker').value=booker;const old=$('month').value;const months=[...new Set(upcoming().map(r=>r.play_date.slice(0,7)))];$('month').replaceChildren(new Option('すべて','all'),...months.map(m=>new Option(m.replace('-','年')+'月',m)));$('month').value=months.includes(old)||old==='all'?old:(months.find(m=>m>=today().slice(0,7))||months[0]||'all');const target=new URLSearchParams(location.search).get('round');if(target&&!overviewPage&&upcoming().some(r=>r.id===target)){const r=upcoming().find(r=>r.id===target);$('month').value=r.play_date.slice(0,7);history.replaceState(null,'',location.pathname);render();document.getElementById('round-'+target)?.scrollIntoView();}else render();}
-async function session(){const s=check(await db.auth.getSession()).session;$('club').hidden=true;$('login').hidden=false;me=null;clearPasswordAdmin();$('adminMenu').hidden=true;$('admin').hidden=true;$('schedulePage').hidden=overviewPage||adminPage;members=[];rounds=[];answers=[];$('rounds').replaceChildren();$('overviewTable').replaceChildren();$('overviewUpdated').textContent='';$('csvNotice').textContent='';$('saveNotice').textContent='';$('deleteNotice').textContent='';lastLoaded=null;$('passwordGate').hidden=true;$('passwordChangeForm').reset();if(!s)return;const gate=check(await db.rpc('golf_password_status'));if(gate==='relogin'){await db.auth.signOut({scope:'local'});msg('パスワードが更新されました。新しいパスワードでログインしてください。');return;}if(gate!=='ok'){$('login').hidden=true;$('passwordGate').hidden=false;$('passwordChangeForm').hidden=gate!=='change';$('passwordGateNotice').textContent=gate==='change'?'新しいパスワードを設定してください。':'パスワード変更処理中です。管理者へご連絡ください。';return;}const m=check(await db.from('members').select('*').eq('id',s.user.id).maybeSingle());if(!m){await db.auth.signOut();throw Error('会員登録がありません。管理者へご連絡ください。');}me=m;$('who').textContent=m.name.replace(/さん$/,'')+(m.admin?'（管理者）':'');$('adminMenu').hidden=!m.admin;$('admin').hidden=!m.admin||!adminPage;$('schedulePage').hidden=overviewPage||(adminPage&&!m.admin);$('login').hidden=true;$('club').hidden=false;if(adminPage&&!m.admin){msg('管理者専用ページです。',true);return;}await load();$('booker').value=me.id;if(adminPage)await showPasswordAdmin();}
+async function session(){const s=check(await db.auth.getSession()).session;$('club').hidden=true;$('login').hidden=false;me=null;clearPasswordAdmin();clearActivity();$('adminMenu').hidden=true;$('activityMenu').hidden=true;$('admin').hidden=true;$('schedulePage').hidden=overviewPage||adminPage||activityPage;members=[];rounds=[];answers=[];$('rounds').replaceChildren();$('overviewTable').replaceChildren();$('overviewUpdated').textContent='';$('csvNotice').textContent='';$('saveNotice').textContent='';$('deleteNotice').textContent='';lastLoaded=null;$('passwordGate').hidden=true;$('passwordChangeForm').reset();if(!s)return;const gate=check(await db.rpc('golf_password_status'));if(gate==='relogin'){await db.auth.signOut({scope:'local'});msg('パスワードが更新されました。新しいパスワードでログインしてください。');return;}if(gate!=='ok'){$('login').hidden=true;$('passwordGate').hidden=false;$('passwordChangeForm').hidden=gate!=='change';$('passwordGateNotice').textContent=gate==='change'?'新しいパスワードを設定してください。':'パスワード変更処理中です。管理者へご連絡ください。';return;}const m=check(await db.from('members').select('*').eq('id',s.user.id).maybeSingle());if(!m){await db.auth.signOut();throw Error('会員登録がありません。管理者へご連絡ください。');}me=m;$('who').textContent=m.name.replace(/さん$/,'')+(m.admin?'（管理者）':'');$('adminMenu').hidden=!m.admin;$('activityMenu').hidden=!m.admin;$('admin').hidden=!m.admin||!adminPage;$('schedulePage').hidden=overviewPage||activityPage||(adminPage&&!m.admin);$('login').hidden=true;$('club').hidden=false;if((adminPage||activityPage)&&!m.admin){msg('管理者専用ページです。',true);return;}if(activityPage){members=check(await db.from('members').select('*')).map(x=>({...x,name:x.name.replace(/さん$/,'')}));await recordActivity(true);await showActivity();return;}void recordActivity(true);await load();$('booker').value=me.id;if(adminPage)await showPasswordAdmin();}
 function sortedMembers(){const order=['谷中','森山','青木','遠藤'];return [...members].sort((a,b)=>(order.includes(a.name)?order.indexOf(a.name):99)-(order.includes(b.name)?order.indexOf(b.name):99)||a.name.localeCompare(b.name,'ja'));}
 function renderOverview(){
  const root=$('overviewTable');root.replaceChildren();
@@ -197,7 +198,70 @@ $('importCsv').onclick=async()=>{
 };
 $('exportCsv').onclick=()=>run(async()=>{await load();download('reservations.csv',[headers,...rounds.map(r=>[r.id,r.play_date,r.course,time(r.time1),time(r.time2),r.capacity,effectiveStatus(r),isMonthly(r)?r.deadline:responseDate(r),r.notes,r.booker_id?bookerName(r):''])].map(r=>r.map(quote).join(',')).join('\r\n'));});
 $('share').onclick=()=>run(async()=>{const text='【トーヨーCC 参加予定】\n'+visibleRounds().map(r=>dateLabel(r.play_date)+' '+roundLabel(r)+' '+statusLabel(r.status)+'\n予約者：'+bookerName(r)+(needsCancelCheck(r)?'\n'+warningText(r):'')+'\n'+members.map(m=>{const a=answerFor(r,m);return m.name+'：'+(a?.answer||'－')+(a?.guests?' ＋ゲスト'+a.guests:'');}).join('\n')+(extraSummary(r)?'\n'+extraSummary(r):'')+(companionFeeText(r)?'\n'+companionFeeText(r):'')).join('\n\n');await navigator.clipboard.writeText(text);msg('LINE共有用テキストをコピーしました。');});
-let displayedDay=today();function refreshDay(){if(me&&!busy&&today()!==displayedDay){run(async()=>{await load();displayedDay=today();});}}document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay();});setInterval(refreshDay,60000);
+let displayedDay=today();function refreshDay(){if(me&&!activityPage&&!busy&&today()!==displayedDay){run(async()=>{await load();displayedDay=today();});}}document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay();});setInterval(refreshDay,60000);
+// Member monitoring: only authenticated, password-verified sessions; server owns identity/time.
+let activityEpoch=0, activityPending=false, activityVisitRecorded=false, activityHiddenAt=0;
+function clearActivity(){
+ activityEpoch++;activityVisitRecorded=false;activityHiddenAt=0;
+ const section=$('activitySection');
+ if(section){section.hidden=true;$('activityList').replaceChildren();$('activityHistory').replaceChildren();$('activityNotice').textContent='';$('activityHistoryNotice').textContent='';}
+}
+function deviceType(){const u=navigator.userAgent;return /Android/i.test(u)?'Android':/iPhone|iPad|iPod/i.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'iPhone/iPad':/Windows|Macintosh|Linux|CrOS/i.test(u)?'PC':'その他';}
+function activityAccessAllowed(){return !!me&&(!(adminPage||activityPage)||me.admin);}
+async function recordActivity(visit=false){
+ if(!activityAccessAllowed()||document.hidden||activityPending)return;
+ const epoch=activityEpoch;activityPending=true;
+ try{
+  const summary=await db.rpc('record_member_activity',{p_device:deviceType()});
+  if(summary.error)console.warn('利用状況記録:',summary.error.message);
+  if(epoch!==activityEpoch||!activityAccessAllowed())return;
+  if(visit||!activityVisitRecorded){
+   const history=await db.rpc('record_member_access_history',{p_device:deviceType(),p_page:activityPage?'activity':adminPage?'admin':overviewPage?'overview':'schedule'});
+   if(history.error)console.warn('アクセス履歴記録:',history.error.message);
+   else if(epoch===activityEpoch)activityVisitRecorded=true;
+  }
+ }catch(e){console.warn('利用状況記録:',e.message);}finally{activityPending=false;}
+}
+async function showActivity(){
+ if(!activityPage||!me?.admin)return;
+ const epoch=activityEpoch,uid=me.id,valid=()=>epoch===activityEpoch&&me?.id===uid&&me.admin;
+ const root=$('activityList'),historyRoot=$('activityHistory');
+ $('activitySection').hidden=false;
+ root.replaceChildren();historyRoot.replaceChildren();
+ $('activityNotice').textContent='取得中…';$('activityHistoryNotice').textContent='取得中…';
+ const pageLabels={schedule:'予約一覧',overview:'参加状況',admin:'予約管理',activity:'利用状況'};
+ const [summary,history]=await Promise.allSettled([db.rpc('get_member_activity'),db.rpc('get_member_access_history')]);
+ if(!valid())return;
+ try{
+  const rows=check(summary.status==='fulfilled'?summary.value:{error:summary.reason});
+  for(const m of sortedMembers()){
+   const r=rows.find(x=>x.member_id===m.id),card=node('div',undefined,'activity-card');
+   card.append(node('strong',m.name),node('span',r?.recent?'直近5分以内にアクセス':r?.last_access?'アクセス記録あり':'アクセス未記録','muted'),node('div','最終ログイン：'+activityDate(r?.last_sign_in)),node('div','最終アクセス：'+activityDate(r?.last_access)),node('div','確認したログイン回数：'+(r?.login_count??0)+' 回'),node('div','最終利用端末：'+(r?.device||'未記録')));
+   root.append(card);
+  }
+  $('activityNotice').textContent='取得：'+activityDate(new Date());
+ }catch(e){$('activityNotice').textContent='利用状況を取得できません。管理者は旧06_member_activity.sqlの導入状況と接続をご確認ください。';console.warn(e.message);}
+ try{
+  const rows=check(history.status==='fulfilled'?history.value:{error:history.reason});
+  if(!rows.length){historyRoot.append(node('p','アクセス履歴はまだありません。','muted'));}
+  else{
+   const table=node('table',undefined,'overview-table activity-history-table'),head=node('thead'),tr=node('tr');
+   for(const label of ['アクセス日時（日本時間）','メンバー','ページ','端末'])tr.append(node('th',label));
+   head.append(tr);table.append(head);const body=node('tbody');
+   for(const r of rows){const row=node('tr');for(const cell of [activityDate(r.accessed_at),r.member_name,pageLabels[r.page]||'その他',r.device||'その他'])row.append(node('td',cell));body.append(row);}
+   table.append(body);historyRoot.append(table);
+  }
+  $('activityHistoryNotice').textContent='最新'+rows.length+'件（最大200件）';
+ }catch(e){$('activityHistoryNotice').textContent='時系列履歴を取得できません。管理者は14_member_access_history.sqlの導入状況と接続をご確認ください。';console.warn(e.message);}
+}
+$('activityReload')?.addEventListener('click',()=>run(async()=>{await recordActivity();await showActivity();}));
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){activityHiddenAt=Date.now();return;}
+ const resumed=activityHiddenAt&&Date.now()-activityHiddenAt>=120000;activityHiddenAt=0;
+ if(resumed)activityVisitRecorded=false;
+ void recordActivity();
+});
+setInterval(()=>{if(!document.hidden)void recordActivity();},120000);
 function activityDate(v){return v?new Date(v).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):'未記録';}
 function clearPasswordAdmin(){const pw=$('passwordAdminSection');if(pw){$('passwordAdminContent').replaceChildren();pw.hidden=true;pw.open=false;}}
 async function showPasswordAdmin(){const pw=$('passwordAdminSection');if(!pw||!me?.admin)return;const uid=me.id,root=$('passwordAdminContent');root.replaceChildren();pw.hidden=false;try{await passwordAdminControls(root,uid);}catch(e){if(me?.id===uid)root.replaceChildren(node('p','パスワード管理情報を取得できません：'+e.message,'error'));}}

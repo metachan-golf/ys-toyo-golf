@@ -9,15 +9,15 @@
   <link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <script defer src="pwa.js?v=1.19.0"></script>
+  <script defer src="pwa.js?v=1.19.1"></script>
   <title>予約管理 | ワイズ トーヨーCCの会</title>
   <meta name="robots" content="noindex,nofollow">
-  <link rel="stylesheet" href="style.css?v=1.19.0">
+  <link rel="stylesheet" href="style.css?v=1.19.1">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
-  <script defer src="turnstile-config.js?v=1.19.0"></script>
-  <script defer src="turnstile.js?v=1.19.0"></script>
-  <script defer src="app.js?v=1.19.0"></script>
+  <script defer src="turnstile-config.js?v=1.19.1"></script>
+  <script defer src="turnstile.js?v=1.19.1"></script>
+  <script defer src="app.js?v=1.19.1"></script>
 </head>
 <body>
   <header>
@@ -37,6 +37,7 @@
 
     <section id="login" data-nosnippet>
       <h2>メンバーログイン</h2>
+      <p class="muted">運営・利用状況把握のため、ログイン・アクセス日時、利用ページ、端末区分を記録し、管理者のみが確認します。</p>
       <form id="loginForm">
         <label>メンバー<select id="loginMember" autocomplete="username" required><option value="">選択してください</option><option value="yanaka">谷中</option><option value="moriyama">森山</option><option value="aoki">青木</option><option value="endo">遠藤</option></select></label>
         <label>パスワード<input id="password" type="password" autocomplete="current-password" required></label>
@@ -66,7 +67,7 @@
         <button id="logout" class="secondary">ログアウト</button>
       </div>
 
-      <nav class="page-nav"><a class="button secondary" href="index.html">予約一覧</a><a class="button secondary" href="overview.html">参加状況</a><a id="adminMenu" class="button secondary" href="admin.html" hidden>予約管理</a></nav>
+      <nav class="page-nav"><a class="button secondary" href="index.html">予約一覧</a><a class="button secondary" href="overview.html">参加状況</a><a id="adminMenu" class="button secondary" href="admin.html" hidden>予約管理</a><a id="activityMenu" class="button secondary" href="activity.html" hidden>利用状況</a></nav>
       <div id="schedulePage">
       <h2>予約一覧</h2>
       <div class="toolbar">
@@ -117,6 +118,6 @@
       </section>
     </section>
   </main>
-  <footer>ys TOYO GOLF CLUB <small>v1.19.0</small></footer>
+  <footer>ys TOYO GOLF CLUB <small>v1.19.1</small></footer>
 </body>
 </html>

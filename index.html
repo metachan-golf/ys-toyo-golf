@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <script defer src="pwa.js?v=1.19.0"></script>
+  <script defer src="pwa.js?v=1.19.1"></script>
   <title>ワイズ トーヨーCCの会（ワイズトーヨー）｜ys TOYO GOLF CLUB</title>
   <meta name="description" content="ワイズ トーヨーCCの会（ワイズトーヨー、ワイズトーヨーCC）のメンバー専用ラウンド予約情報共有サイトです。">
   <meta name="robots" content="index,follow">
@@ -23,12 +23,12 @@
   <meta property="og:locale" content="ja_JP">
   <meta name="twitter:card" content="summary">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "ys TOYO GOLF CLUB", "alternateName": ["ワイズ トーヨーCCの会", "ワイズトーヨーCC", "ワイズトーヨーCCの会", "ワイズ トーヨーCC", "ワイズトーヨー"], "url": "https://metachan.jp/ys-toyo-golf/"}</script>
-  <link rel="stylesheet" href="style.css?v=1.19.0">
+  <link rel="stylesheet" href="style.css?v=1.19.1">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
-  <script defer src="turnstile-config.js?v=1.19.0"></script>
-  <script defer src="turnstile.js?v=1.19.0"></script>
-  <script defer src="app.js?v=1.19.0"></script>
+  <script defer src="turnstile-config.js?v=1.19.1"></script>
+  <script defer src="turnstile.js?v=1.19.1"></script>
+  <script defer src="app.js?v=1.19.1"></script>
 </head>
 <body>
   <header>
@@ -48,6 +48,7 @@
 
     <section id="login" data-nosnippet>
       <h2>メンバーログイン</h2>
+      <p class="muted">運営・利用状況把握のため、ログイン・アクセス日時、利用ページ、端末区分を記録し、管理者のみが確認します。</p>
       <form id="loginForm">
         <label>メンバー<select id="loginMember" autocomplete="username" required><option value="">選択してください</option><option value="yanaka">谷中</option><option value="moriyama">森山</option><option value="aoki">青木</option><option value="endo">遠藤</option></select></label>
         <label>パスワード<input id="password" type="password" autocomplete="current-password" required></label>
@@ -77,7 +78,7 @@
         <button id="logout" class="secondary">ログアウト</button>
       </div>
 
-      <nav class="page-nav"><a class="button secondary" href="index.html">予約一覧</a><a class="button secondary" href="overview.html">参加状況</a><a id="adminMenu" class="button secondary" href="admin.html" hidden>予約管理</a></nav>
+      <nav class="page-nav"><a class="button secondary" href="index.html">予約一覧</a><a class="button secondary" href="overview.html">参加状況</a><a id="adminMenu" class="button secondary" href="admin.html" hidden>予約管理</a><a id="activityMenu" class="button secondary" href="activity.html" hidden>利用状況</a></nav>
       <details class="reservation-rules"><summary>料金・運用ルール</summary><p><strong>メンバー同伴料金（昼食付・1人あたり）</strong></p><table><thead><tr><th>期間</th><th>平日</th><th>土日祝</th></tr></thead><tbody><tr><td>1〜2月・7〜9月</td><td>6,400円</td><td>10,570円</td></tr><tr><td>3〜6月・10〜12月</td><td>7,520円</td><td>14,220円</td></tr></tbody></table><ul><li>通常ラウンドの回答・仮予約取消は前日まで。</li><li>2組は6名、1組は3名を開催の目安とします。予約者がゴルフ場で変更・取消を行います。</li><li>ワイズ月例メンバーまたはお知り合いからのお誘いをお願いします。</li><li>トーヨー月例は原則開催・各自で競技申込。</li></ul></details>
       <div id="schedulePage">
       <div class="toolbar">
@@ -128,7 +129,7 @@
     </section>
   </main>
   <footer class="site-footer">
-    <div class="footer-club">ys TOYO GOLF CLUB <small>v1.19.0</small></div>
+    <div class="footer-club">ys TOYO GOLF CLUB <small>v1.19.1</small></div>
     <div class="footer-credit"><span class="footer-since">since 2026/11</span><span class="footer-separator" aria-hidden="true"></span><span>powered by <a href="https://metachan.jp/" target="_blank" rel="noopener noreferrer">めたちゃんDX相談所 <span aria-hidden="true">↗</span></a></span></div>
   </footer>
 </body>
